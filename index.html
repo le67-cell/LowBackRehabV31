@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1565c0">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="復健助手">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="下背痛復健助手">
+<meta property="og:description" content="下背痛七式復健運動、進度與疼痛紀錄">
+<meta property="og:image" content="icons/share-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="下背痛復健助手">
+<meta name="twitter:description" content="下背痛七式復健運動、進度與疼痛紀錄">
+<meta name="twitter:image" content="icons/share-1200x630.jpg">
+<title>下背痛復健助手 V3.1</title>
+<style>
+:root{--p:#1565c0;--ok:#2e7d32;--warn:#ef6c00;--bad:#c62828;--bg:#eef3f8;--card:#fff;--text:#202124;--muted:#5f6368;--line:#d8dee8}
+body.dark{--bg:#111827;--card:#1f2937;--text:#f9fafb;--muted:#cbd5e1;--line:#475569}*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;padding:15px;text-align:center;background:var(--p);color:#fff;font-size:1.25rem;font-weight:700}main{max-width:760px;margin:auto;padding:14px}.card{background:var(--card);border-radius:16px;padding:15px;margin-bottom:14px;box-shadow:0 3px 12px #0002}.hidden{display:none!important}.hero,.exercise-img{width:100%;max-height:430px;object-fit:contain;border-radius:12px;background:#dbe5ef}h2,h3,p{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center}.progress{height:20px;background:#cfd8dc;border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#43a047,#8bc34a);transition:.25s}
+button{width:100%;min-height:48px;margin-top:9px;border:0;border-radius:11px;font-size:1rem;font-weight:700;padding:11px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--p);color:#fff}.success{background:var(--ok);color:#fff}.warning{background:var(--warn);color:#fff}.secondary{background:#607d8b;color:#fff}.danger{background:var(--bad);color:#fff}.range-row{display:grid;grid-template-columns:1fr 42px;gap:10px;align-items:center;margin-bottom:12px}input[type=range]{width:100%}.value{text-align:center;font-size:1.25rem;font-weight:700}.big{text-align:center;font-size:4rem;font-weight:800;color:#d81b60;margin:12px 0}.center{text-align:center}.muted{color:var(--muted)}
+.calendar-head,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calendar-head{font-weight:700;margin-bottom:5px}.day{min-height:40px;display:grid;place-items:center;border-radius:8px;background:#e5e7eb;color:#222}.day.done{background:#a5d6a7;color:#123d17;font-weight:800}.today{outline:2px solid var(--p)}.history-item{padding:10px 0;border-bottom:1px solid var(--line)}.steps{display:grid;gap:6px}.step{padding:8px;border:1px solid var(--line);border-radius:9px}.step.active{border-color:var(--p);font-weight:700}.step.finished{background:#c8e6c9;color:#16451d}.notice{padding:10px;border-left:5px solid var(--warn);background:#fff3cd;color:#3d3100;border-radius:8px}.rest{font-size:4.5rem;color:var(--warn);font-weight:800;text-align:center}.phase{padding:10px;margin:10px 0;border:2px solid var(--p);border-radius:10px;text-align:center;font-size:1.12rem;font-weight:800}
+@media(max-width:480px){main{padding:10px}.big{font-size:3.3rem}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>下背痛復健助手 V3.1</header>
+<main>
+<section id="homeView">
+ <div class="card"><img class="hero" src="images/cover.jpg" alt="七式復健總覽" onerror="this.hidden=true;coverFallback.hidden=false"><p id="coverFallback" class="notice" hidden>找不到 images/cover.jpg，但其他功能仍可使用。</p></div>
+ <div class="card"><h2>今日進度</h2><div class="progress"><div id="progressBar" class="bar"></div></div><p id="progressText" class="center">0%</p><div class="grid2"><div class="stat">連續完成<br><strong id="streakText">0 天</strong></div><div class="stat">目前進度<br><strong id="positionText">第 1 式 0/10</strong></div></div></div>
+ <div class="card"><h3>疼痛評估</h3><label for="painBefore">復健前疼痛 0～10</label><div class="range-row"><input id="painBefore" type="range" min="0" max="10"><span id="painBeforeValue" class="value">5</span></div><label for="painAfter">復健後疼痛 0～10</label><div class="range-row"><input id="painAfter" type="range" min="0" max="10"><span id="painAfterValue" class="value">5</span></div><button id="startWorkoutBtn" class="primary">開始／繼續復健</button><button id="historyBtn" class="secondary">歷史紀錄</button><button id="themeBtn" class="warning">切換深色模式</button><button id="resetBtn" class="danger">重設未完成進度</button></div>
+ <div class="card"><h3 id="monthTitle">本月打卡</h3><div class="calendar-head"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div id="calendar" class="calendar"></div></div>
+</section>
+<section id="workoutView" class="hidden">
+ <div class="card"><p id="exerciseStep" class="center muted"></p><h2 id="exerciseTitle" class="center"></h2><div id="phaseTitle" class="phase"></div><img id="exerciseImage" class="exercise-img" alt="復健動作"><p id="exerciseDesc" class="notice"></p></div>
+ <div class="card"><div id="timerDisplay" class="big">5</div><div id="countDisplay" class="center"><strong>0 / 10</strong></div><button id="timerBtn" class="primary">開始倒數</button><button id="completeBtn" class="success" disabled>完成一次</button><button id="homeBtn" class="secondary">返回首頁</button></div>
+ <div class="card"><h3>七式進度</h3><div id="steps" class="steps"></div></div>
+</section>
+<section id="restView" class="hidden"><div class="card center"><h2>休息 15 秒</h2><div id="restDisplay" class="rest">15</div><p id="nextPhaseText">倒數結束後自動進入下一組。</p><button id="skipRestBtn" class="warning">略過休息</button></div></section>
+<section id="historyView" class="hidden"><div class="card"><h2>歷史紀錄</h2><div id="historyList"></div><button id="historyBackBtn" class="primary">返回首頁</button></div></section>
+</main>
+<script>
+class RehabApp{
+ constructor(){
+  this.key='rehab-v31-data';this.legacyKeys=['rehab-v31-lite','rehab-v31','rehab'];this.timerId=null;this.restId=null;this.timerRunning=false;
+  this.exercises=[
+   {title:'第一式 骨盆傾斜運動',img:'images/ex1.jpg',hold:5,desc:'縮腹、夾臀，讓下背平貼床面。',phases:['動作 10 次']},
+   {title:'第二式 仰臥起坐運動',img:'images/ex2.jpg',hold:5,desc:'腹肌出力，上半身微微捲起，避免頸部代償。',phases:['動作 10 次']},
+   {title:'第三式 雙膝觸胸運動',img:'images/ex3.jpg',hold:10,desc:'雙手抱膝靠近胸口，緩慢伸展下背。',phases:['動作 10 次']},
+   {title:'第四式 舉背運動',img:'images/ex4.jpg',hold:5,desc:'慢慢抬起臀部，維持核心穩定。',phases:['動作 10 次']},
+   {title:'第五式 山峰山谷運動',img:'images/ex5.jpg',hold:5,desc:'背部上拱與下沉交替，動作保持緩慢。',phases:['動作 10 次']},
+   {title:'第六式 膝蓋碰手肘運動',img:'images/ex6.jpg',hold:5,desc:'維持四足跪姿與核心穩定，左右側分開計算。',phases:['左腳 10 次','右腳 10 次']},
+   {title:'第七式 膝後肌伸展運動',img:'images/ex7.jpg',hold:5,desc:'依圖片順序完成單腿伸展與雙腿活動。',phases:['上圖：左腳單腿伸展 10 次','上圖：右腳單腿伸展 10 次','下圖：雙腿活動 10 次']}
+  ];
+  this.defaults={version:'3.1.1',exercise:0,phase:0,count:0,resting:false,restSeconds:0,streak:0,lastCompletedDate:'',completed:[],history:[],painBefore:5,painAfter:5,theme:'light'};
+  this.state=this.load();this.bindDom();this.bindEvents();this.applyTheme();this.syncInputs();this.renderAll();this.resumePrompt();
+ }
+ $(id){return document.getElementById(id)}
+ bindDom(){['homeView','workoutView','restView','historyView','progressBar','progressText','streakText','positionText','painBefore','painAfter','painBeforeValue','painAfterValue','calendar','monthTitle','exerciseStep','exerciseTitle','phaseTitle','exerciseImage','exerciseDesc','timerDisplay','countDisplay','completeBtn','steps','restDisplay','nextPhaseText','historyList'].forEach(id=>this[id]=this.$(id))}
+ bindEvents(){this.$('startWorkoutBtn').onclick=()=>this.startWorkout();this.$('historyBtn').onclick=()=>this.showHistory();this.$('themeBtn').onclick=()=>this.toggleTheme();this.$('resetBtn').onclick=()=>this.resetProgress();this.$('timerBtn').onclick=()=>this.startTimer();this.completeBtn.onclick=()=>this.completeRep();this.$('homeBtn').onclick=()=>this.goHome();this.$('skipRestBtn').onclick=()=>this.finishRest();this.$('historyBackBtn').onclick=()=>this.goHome();this.painBefore.oninput=e=>{this.state.painBefore=+e.target.value;this.painBeforeValue.textContent=e.target.value;this.save()};this.painAfter.oninput=e=>{this.state.painAfter=+e.target.value;this.painAfterValue.textContent=e.target.value;this.save()}}
+ load(){
+  try{
+   let sourceKey=this.key,raw=localStorage.getItem(this.key);
+   if(!raw){for(const k of this.legacyKeys){const v=localStorage.getItem(k);if(v){raw=v;sourceKey=k;break}}}
+   const old=raw?JSON.parse(raw):{};
+   const s={...this.defaults,...old};
+   s.completed=Array.isArray(s.completed)?[...new Set(s.completed.filter(x=>typeof x==='string'))]:[];
+   s.history=Array.isArray(s.history)?s.history.map(h=>typeof h==='string'?{date:h,painBefore:Number(old.painBefore??5),painAfter:Number(old.painAfter??5)}:{date:h.date,painBefore:Number(h.painBefore??h.before??5),painAfter:Number(h.painAfter??h.after??5)}).filter(h=>h.date):[];
+   s.exercise=Math.min(Math.max(Number(s.exercise)||0,0),6);
+   s.phase=Math.min(Math.max(Number(s.phase)||0,0),this.exercises[s.exercise].phases.length-1);
+   s.count=Math.min(Math.max(Number(s.count)||0,0),9);
+   s.streak=Math.max(Number(s.streak)||0,0);s.painBefore=Math.min(Math.max(Number(s.painBefore)||5,0),10);s.painAfter=Math.min(Math.max(Number(s.painAfter)||5,0),10);
+   localStorage.setItem(this.key,JSON.stringify(s));
+   console.info('復健資料載入來源：',sourceKey);
+   return s;
+  }catch(err){console.warn('舊資料讀取失敗，已使用預設值',err);return {...this.defaults}}
+ }
+ save(){localStorage.setItem(this.key,JSON.stringify(this.state))}
+ localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+ daysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000)}
+ totalTargets(){return this.exercises.reduce((n,e)=>n+e.phases.length*10,0)}
+ doneTargets(){let n=0;for(let i=0;i<this.state.exercise;i++)n+=this.exercises[i].phases.length*10;return n+this.state.phase*10+this.state.count}
+ currentPhase(){return this.exercises[this.state.exercise].phases[this.state.phase]}
+ show(view){[this.homeView,this.workoutView,this.restView,this.historyView].forEach(v=>v.classList.add('hidden'));view.classList.remove('hidden')}
+ syncInputs(){this.painBefore.value=this.state.painBefore;this.painAfter.value=this.state.painAfter;this.painBeforeValue.textContent=this.state.painBefore;this.painAfterValue.textContent=this.state.painAfter}
+ applyTheme(){document.body.classList.toggle('dark',this.state.theme==='dark')}
+ toggleTheme(){this.state.theme=this.state.theme==='dark'?'light':'dark';this.applyTheme();this.save()}
+ renderAll(){this.renderHome();this.renderCalendar()}
+ renderHome(){const pc=Math.round(this.doneTargets()/this.totalTargets()*100);this.progressBar.style.width=pc+'%';this.progressText.textContent=`${pc}%（${this.doneTargets()} / ${this.totalTargets()} 次）`;this.streakText.textContent=this.state.streak+' 天';this.positionText.textContent=`第 ${this.state.exercise+1} 式｜${this.currentPhase()}｜${this.state.count}/10`}
+ startWorkout(){this.show(this.workoutView);this.renderExercise()}
+ renderExercise(){const e=this.exercises[this.state.exercise];this.exerciseStep.textContent=`第 ${this.state.exercise+1} 式／共 7 式｜第 ${this.state.phase+1} 組／共 ${e.phases.length} 組`;this.exerciseTitle.textContent=e.title;this.phaseTitle.textContent=this.currentPhase();this.exerciseDesc.textContent=e.desc;this.exerciseImage.src=e.img;this.exerciseImage.onerror=()=>{this.exerciseImage.onerror=null;this.exerciseImage.src='images/cover.jpg'};this.timerDisplay.textContent=e.hold;this.countDisplay.innerHTML=`<strong>${this.state.count} / 10</strong>`;this.completeBtn.disabled=true;this.steps.innerHTML=this.exercises.map((x,i)=>{let mark=i<this.state.exercise?'✅':i===this.state.exercise?'▶':'⬜';let detail=i===this.state.exercise?`（第 ${this.state.phase+1}/${x.phases.length} 組）`:'';return `<div class="step ${i<this.state.exercise?'finished':i===this.state.exercise?'active':''}">${mark} ${x.title}${detail}</div>`}).join('')}
+ startTimer(){if(this.timerRunning)return;clearInterval(this.timerId);this.timerRunning=true;this.completeBtn.disabled=true;let sec=this.exercises[this.state.exercise].hold;this.timerDisplay.textContent=sec;this.timerId=setInterval(()=>{sec--;if(sec<=0){clearInterval(this.timerId);this.timerRunning=false;this.timerDisplay.textContent='✓';this.completeBtn.disabled=false}else this.timerDisplay.textContent=sec},1000)}
+ completeRep(){if(this.completeBtn.disabled)return;this.completeBtn.disabled=true;this.state.count++;if(this.state.count<10){this.save();this.renderHome();this.renderExercise();return}this.state.count=0;const e=this.exercises[this.state.exercise];const lastPhase=this.state.phase===e.phases.length-1;const lastExercise=this.state.exercise===this.exercises.length-1;if(lastPhase&&lastExercise){this.finishWorkout();return}this.state.resting=true;this.state.restSeconds=15;this.save();this.startRest()}
+ nextTargetLabel(){const e=this.exercises[this.state.exercise];return this.state.phase<e.phases.length-1?e.phases[this.state.phase+1]:this.exercises[this.state.exercise+1].title+'｜'+this.exercises[this.state.exercise+1].phases[0]}
+ startRest(){clearInterval(this.restId);this.show(this.restView);let sec=Math.max(1,this.state.restSeconds||15);this.restDisplay.textContent=sec;this.nextPhaseText.textContent='下一組：'+this.nextTargetLabel();this.restId=setInterval(()=>{sec--;this.state.restSeconds=sec;this.save();this.restDisplay.textContent=Math.max(sec,0);if(sec<=0)this.finishRest()},1000)}
+ finishRest(){clearInterval(this.restId);if(!this.state.resting)return;const e=this.exercises[this.state.exercise];if(this.state.phase<e.phases.length-1)this.state.phase++;else{this.state.exercise++;this.state.phase=0}this.state.resting=false;this.state.restSeconds=0;this.save();this.startWorkout()}
+ finishWorkout(){const today=this.localDate();if(!this.state.completed.includes(today)){this.state.completed.push(today);this.state.history.unshift({date:today,painBefore:this.state.painBefore,painAfter:this.state.painAfter});if(!this.state.lastCompletedDate)this.state.streak=1;else{const d=this.daysBetween(this.state.lastCompletedDate,today);if(d===1)this.state.streak++;else if(d>1)this.state.streak=1}this.state.lastCompletedDate=today}this.state.exercise=0;this.state.phase=0;this.state.count=0;this.state.resting=false;this.state.restSeconds=0;this.save();this.renderAll();alert('恭喜完成今天全部復健！總計 100 次。');this.goHome()}
+ goHome(){clearInterval(this.timerId);clearInterval(this.restId);this.timerRunning=false;this.show(this.homeView);this.renderAll()}
+ resetProgress(){if(!confirm('確定清除目前未完成進度？歷史打卡不會刪除。'))return;clearInterval(this.timerId);clearInterval(this.restId);this.timerRunning=false;Object.assign(this.state,{exercise:0,phase:0,count:0,resting:false,restSeconds:0});this.save();this.goHome()}
+ resumePrompt(){if(this.state.resting){if(confirm(`偵測到休息倒數剩 ${this.state.restSeconds||15} 秒，是否繼續？`))this.startRest();else this.goHome();return}if(this.doneTargets()>0){if(confirm(`偵測到未完成復健：第 ${this.state.exercise+1} 式，${this.currentPhase()}，${this.state.count}/10，是否繼續？`))this.startWorkout()}}
+ renderCalendar(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=this.localDate();this.monthTitle.textContent=`${y} 年 ${m+1} 月打卡`;let out='';for(let i=0;i<first;i++)out+='<span></span>';for(let d=1;d<=days;d++){const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,done=this.state.completed.includes(key);out+=`<div class="day ${done?'done':''} ${key===today?'today':''}" title="${key}">${done?'✅':d}</div>`}this.calendar.innerHTML=out}
+ showHistory(){this.show(this.historyView);this.historyList.innerHTML=this.state.history.length?this.state.history.map(h=>`<div class="history-item"><strong>📅 ${h.date}</strong><br>疼痛：${h.painBefore} → ${h.painAfter}</div>`).join(''):'<p class="muted">尚無復健紀錄。</p>'}
+}
+const app=new RehabApp();
+</script>
+</body>
+</html>
